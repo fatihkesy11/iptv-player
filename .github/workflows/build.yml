@@ -1,0 +1,45 @@
+name: APK Derle
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zip dosyasini ac
+        run: unzip -q IPTV-Player-Proje.zip -d proj
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: APK derle
+        working-directory: proj
+        run: gradle assembleRelease --no-daemon -PSYNC_URL="${{ vars.SYNC_URL }}"
+
+      - name: APK adini duzenle
+        run: cp proj/app/build/outputs/apk/release/app-release.apk IPTV-Oynatici.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IPTV-Oynatici-APK
+          path: IPTV-Oynatici.apk
+
+      - name: Surum olarak yayinla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: IPTV Oynatici v1.0.${{ github.run_number }}
+          files: IPTV-Oynatici.apk
