@@ -26,8 +26,12 @@ jobs:
           gradle-version: "8.7"
 
       - name: Kalici imza anahtarini hazirla
-        if: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
-        run: echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          fi
 
       - name: APK derle
         working-directory: proj
