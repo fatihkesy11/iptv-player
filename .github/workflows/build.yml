@@ -33,6 +33,10 @@ jobs:
             printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           fi
 
+      - name: Birim testleri
+        working-directory: proj
+        run: gradle testReleaseUnitTest --no-daemon
+
       - name: APK derle
         working-directory: proj
         env:
@@ -40,7 +44,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon -PSYNC_URL="${{ vars.SYNC_URL }}" -PVERSION_CODE=${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon -PSYNC_URL="${{ vars.SYNC_URL }}" -PTMDB_KEY="${{ secrets.TMDB_KEY }}" -PVERSION_CODE=${{ github.run_number }}
 
       - name: APK adini duzenle
         run: cp proj/app/build/outputs/apk/release/app-release.apk IPTV-Oynatici.apk
